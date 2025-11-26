@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title><%= course.title %></title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f8fb;
+    }
+
+    .header {
+      background: #00ADEF;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #D71920;
+    }
+
+    .course-progress-text {
+      font-size: 18px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background: #d9e6ef;
+      height: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+
+    .progress-fill {
+      background: #00843D;
+      height: 20px;
+      width: 0%;
+      border-radius: 10px;
+      transition: width 0.4s;
+    }
+
+    .module-box {
+      margin-top: 30px;
+    }
+
+    .module {
+      background: #eef6fb;
+      padding: 15px 20px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border-left: 6px solid #00ADEF;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      align-items: center;
+    }
+
+    .module h3 { margin: 0; font-size: 20px; }
+    .duration { font-size: 14px; color: #555; }
+
+    .module-progress {
+      font-weight: bold;
+      color: #00843D;
+      width: 60px;
+      text-align: right;
+    }
+
+    .subsections {
+      display: none;
+      padding: 15px 25px;
+      background: #ffffff;
+      border-left: 6px solid #00ADEF;
+      border-top: 1px solid #d9e6ef;
+    }
+
+    .subsections li { font-size: 16px; margin-bottom: 6px; }
+
+    .nested-content {
+      display: none;
+      padding: 10px 20px;
+      margin-top: 6px;
+      background: #f0f8ff;
+      border-left: 4px solid #00843D;
+    }
+
+    .nested-toggle {
+      cursor: pointer;
+      color: #00843D;
+      font-size: 14px;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+
+    button {
+      background: #00843D;
+      color: white;
+      padding: 12px 22px;
+      border: none;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    button:disabled {
+      background: #cccccc;
+      cursor: not-allowed;
+    }
+  </style>
+
+  <script>
+    function toggleModule(index) {
+      const section = document.getElementById("module-" + index);
+      section.style.display = section.style.display === "block" ? "none" : "block";
+    }
+
+    function toggleNested(id) {
+      const section = document.getElementById("nested-" + id);
+      section.style.display = section.style.display === "block" ? "none" : "block";
+    }
+
+    function updateModulePercentages() {
+      const modules = document.querySelectorAll('.subsections');
+
+      modules.forEach((mod, i) => {
+        const checks = mod.querySelectorAll('.task');
+        const total = checks.length;
+        const completed = Array.from(checks).filter(c => c.checked).length;
+
+        const percent = Math.round((completed / total) * 100);
+
+        const label = document.querySelectorAll('.module-progress')[i];
+        if (label) label.textContent = percent + '%';
+      });
+    }
+
+    function updateCourseProgress() {
+      const checks = document.querySelectorAll('.task');
+      const total = checks.length;
+      const completed = Array.from(checks).filter(c => c.checked).length;
+
+      const percent = Math.round((completed / total) * 100);
+
+      document.getElementById('progress-fill').style.width = percent + '%';
+      document.getElementById('course-percent').textContent = percent + '%';
+      document.getElementById('completeBtn').disabled = percent < 80;
+
+      return percent;
+    }
+
+    function updateProgress() {
+      updateModulePercentages();
+      updateCourseProgress();
+    }
+
+    window.onload = () => {
+      updateProgress();
+    };
+  </script>
+</head>
+
+<body>
+  <div class="header"><h1>Course Details</h1></div>
+
+  <div class="container">
+    <h2><%= course.title %></h2>
+    <p><%= course.content %></p>
+
+    <div class="course-progress-text">
+      Course Progress: <span id="course-percent">0%</span>
+    </div>
+
+    <div class="progress-bar">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="module-box">
+
+      <!-- MODULE 1 -->
+      <div class="module" onclick="toggleModule(1)">
+        <h3>1. RCCE foundations, urban context & One Health</h3>
+        <span class="module-progress">0%</span>
+        <span>3 hours</span>
+      </div>
+
+      <div class="subsections" id="module-1">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Welcome & energizer
+            <span class="nested-toggle" onclick="toggleNested('1a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('1b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('1c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-1a">
+              <p>Intro Video (5 mins)</p>
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-1b">
+              <p>Lecture notes PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-1c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Mini lecture & Q&A
+            <span class="nested-toggle" onclick="toggleNested('1d')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('1e')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('1f')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-1d">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/movie.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-1e">
+              <p>Lecture PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-1f">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Urban reality exercise
+            <span class="nested-toggle" onclick="toggleNested('1g')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('1h')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('1i')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-1g">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-1h">
+              <p>Exercise guide PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-1i">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MODULE 2 -->
+      <div class="module" onclick="toggleModule(2)">
+        <h3>2. Strategic RCCE planning & implementation</h3>
+        <span class="module-progress">0%</span>
+        <span>3 hours</span>
+      </div>
+
+      <div class="subsections" id="module-2">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Strategic planning principles
+            <span class="nested-toggle" onclick="toggleNested('2a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('2b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('2c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-2a">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-2b">
+              <p>Notes PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-2c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Stakeholder coordination
+            <span class="nested-toggle" onclick="toggleNested('2d')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('2e')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('2f')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-2d">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/movie.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-2e">
+              <p>Coordination PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-2f">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MODULE 3 -->
+      <div class="module" onclick="toggleModule(3)">
+        <h3>3. Inclusive communication, message & channel design</h3>
+        <span class="module-progress">0%</span>
+        <span>4 hours</span>
+      </div>
+
+      <div class="subsections" id="module-3">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Inclusive messaging basics
+            <span class="nested-toggle" onclick="toggleNested('3a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('3b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('3c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-3a">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-3b">
+              <p>Notes PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-3c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Human-centered communication
+            <span class="nested-toggle" onclick="toggleNested('3d')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('3e')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('3f')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-3d">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/movie.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-3e">
+              <p>PDF Guide: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-3f">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MODULE 4 -->
+      <div class="module" onclick="toggleModule(4)">
+        <h3>4. Community engagement & social listening</h3>
+        <span class="module-progress">0%</span>
+        <span>—</span>
+      </div>
+
+      <div class="subsections" id="module-4">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Community entry approaches
+            <span class="nested-toggle" onclick="toggleNested('4a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('4b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('4c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-4a">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-4b">
+              <p>Notes PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-4c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MODULE 5 -->
+      <div class="module" onclick="toggleModule(5)">
+        <h3>5. Monitoring, evaluation, learning & sustainability</h3>
+        <span class="module-progress">0%</span>
+        <span>3 hours</span>
+      </div>
+
+      <div class="subsections" id="module-5">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> M&E frameworks
+            <span class="nested-toggle" onclick="toggleNested('5a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('5b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('5c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-5a">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-5b">
+              <p>Notes PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-5c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MODULE 6 -->
+      <div class="module" onclick="toggleModule(6)">
+        <h3>6. TOT facilitation & certification practicum</h3>
+        <span class="module-progress">0%</span>
+        <span>3 hours</span>
+      </div>
+
+      <div class="subsections" id="module-6">
+        <ul>
+          <li>
+            <input class="task" type="checkbox" onclick="updateProgress()"> Train-the-trainer essentials
+            <span class="nested-toggle" onclick="toggleNested('6a')">[Show Video]</span>
+            <span class="nested-toggle" onclick="toggleNested('6b')">[Show Notes]</span>
+            <span class="nested-toggle" onclick="toggleNested('6c')">[Show Diagram]</span>
+
+            <div class="nested-content" id="nested-6a">
+              <video width="300" controls>
+                <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="nested-content" id="nested-6b">
+              <p>PDF: <a href="#">Download</a></p>
+            </div>
+            <div class="nested-content" id="nested-6c">
+              <img src="https://via.placeholder.com/300x150" alt="Diagram">
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <br><br>
+
+    <form action="/complete-course/<%= course._id %>" method="POST">
+      <button id="completeBtn" type="submit" disabled>
+        Mark as Completed & Generate Certificate
+      </button>
+    </form>
+
+    <br>
+
+    <p><a href="/">← Back to courses</a></p>
+  </div>
+</body>
+</html>
+

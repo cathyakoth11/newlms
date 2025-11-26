@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Available Courses</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f8fb;
+    }
+
+    /* Header */
+    .header {
+      background: #00ADEF; /* UNICEF Blue */
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logos img {
+      height: 70px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 30px;
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      margin-top: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #fff;
+      border-left: 6px solid #D71920; /* KCCA Red */
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      font-size: 18px;
+    }
+
+    li strong {
+      color: #00843D; /* KCCA Green */
+    }
+
+    a {
+      text-decoration: none;
+      font-weight: bold;
+      color: #00ADEF; /* UNICEF Blue */
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER WITH LOGOS -->
+  <div class="header">
+    <div class="logos">
+      <img src="/UNICEF.png" alt="UNICEF Logo">
+      <img src="/KCCA.png" alt="KCCA Logo">
+    </div>
+    <h1>Training Courses</h1>
+  </div>
+
+  <div class="container">
+    <h2> Courses</h2>
+
+    <ul>
+      <% if (courses && courses.length) { %>
+        <% courses.forEach(function(c) { %>
+          <li>
+            <a href="/course/<%= c._id %>"><%= c.title %></a>
+            <% if (c.completed) { %> - <strong>Completed</strong><% } %>
+          </li>
+        <% }); %>
+      <% } else { %>
+        <li>No courses found.</li>
+      <% } %>
+    </ul>
+  </div>
+
+</body>
+</html>
+
